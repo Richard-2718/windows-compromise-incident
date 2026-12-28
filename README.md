@@ -1,68 +1,64 @@
-# 2026-08-16 Windows Compromise Incident
+# Windows compromise on 16 August 2026
 
-> 公开版复盘。本文只记录必要事实、时间线、入侵迹象、处置动作和后续建议；不公开恶意样本、完整本机证据目录或任何账号信息。
+On 16 August, the pointer on my Windows computer moved without my input and someone appeared to be trying to open WeChat. I shut down the computer immediately. After restarting it, I began investigating.
 
-## 结论
+[Timeline](#timeline) · [Indicators](INDICATORS.md) · [Response notes](RESPONSE.md) · [Checks after two restarts](#checks-after-two-restarts)
 
-2026 年 8 月 16 日，我的 Windows 电脑出现被远程操控的现象：鼠标被异常控制，并试图打开微信。随后我立即关机，并在重启后进行应急排查。
+## What the evidence showed
 
-结合系统日志、Microsoft Defender 检测、异常外联、计划任务、启动项、服务和防护篡改记录判断，这不是普通误报，而是一次具有较高可信度的真实入侵事件。可疑入侵落点集中在 2026 年 8 月 2 日 20:38 至 20:50 左右，8 月 16 日看到的鼠标被控更像是入侵后的活动表现或残留组件触发。
+System logs, Microsoft Defender detections, unexpected outbound connections, scheduled tasks, startup entries and services gave me high confidence that the computer had been compromised. I also found evidence of changes to security settings.
 
-截至两次重启后的复核，主要恶意进程、外联连接、计划任务、启动项、异常服务和防护篡改已经被清理或隔离。Microsoft Defender 实时防护已恢复，排除项已清空，已检出的威胁状态为非活动。
+The evidence points to an initial compromise on **2 August, around 20:38–20:50**, two weeks before I saw the pointer move. The activity on 16 August was consistent with later use of the compromised system or a component left behind.
 
-## 时间线
+## Timeline
 
-| 时间 | 事件 |
-| --- | --- |
-| 2026-08-02 20:38 左右 | 系统出现异常 Code Integrity / WDAC 策略文件创建记录，后续确认该策略阻断了 Defender 相关组件。 |
-| 2026-08-02 20:38 至 20:50 左右 | 多个可疑可执行文件、服务、任务和启动项落地，时间高度集中。 |
-| 2026-08-16 | 电脑出现鼠标被远程操控的现象，并试图打开微信。 |
-| 2026-08-16 | 立即关机，随后重启进入排查和应急处置。 |
-| 2026-08-16 | 清理可疑进程、计划任务、启动项、异常服务、Defender 排除项和疑似恶意 WDAC 策略。 |
-| 2026-08-16 | 两次重启后复核：可疑进程 0、旧 C2 连接 0、可疑任务/服务 0、恶意目录未复活。 |
+| Date and time in 2026 | Observation or action |
+|---|---|
+| 2 August, around 20:38 | The system recorded creation of an unusual Code Integrity policy file. I later confirmed that the Windows Defender Application Control (WDAC) policy blocked Defender components. |
+| 2 August, around 20:38–20:50 | Suspicious executables, services, scheduled tasks and startup entries appeared within a short interval. |
+| 16 August | I saw the pointer move without my input and an apparent attempt to open WeChat. I shut down the computer, then restarted it to investigate. |
+| 16 August | I stopped suspicious processes, removed tasks, startup entries, services and Defender exclusions, and isolated the suspect WDAC policy. |
+| 16 August, evening | After two restarts, I checked for the known processes, connections, tasks, services and directories again. |
 
-## 主要入侵迹象
+## What I found
 
-### 远程控制迹象
+### Unexpected remote control
 
-最直观的异常是鼠标被非本人控制，并试图打开微信。这类现象通常需要高度重视，因为它可能意味着远控木马、远程管理工具滥用、会话劫持或其他后门组件正在活动。
+The pointer movement was the first sign I noticed. Possible explanations included a remote access trojan, misuse of remote administration software, session hijacking or another backdoor. The observation alone did not identify which mechanism was involved.
 
-### 安全防护被篡改
+### Changes to Microsoft Defender
 
-排查过程中发现 Microsoft Defender 曾处于异常关闭状态，实时防护、杀毒服务等能力一度不可用。
+Real-time protection and antivirus services had become unavailable. I found extensive exclusions covering the system drive, user directories, Program Files, ProgramData and several directories containing suspicious files.
 
-同时，Defender 曾被加入大量危险排除项，覆盖系统盘、用户目录、Program Files、ProgramData 及若干恶意落点目录。这类排除项会显著降低杀毒软件发现恶意文件的能力，是典型的防护规避手段。
+The timestamp on the WDAC policy matched the cluster of events on 2 August. The policy had blocked key Defender components. Defender resumed normal operation after I isolated the policy.
 
-还发现一个异常的 Code Integrity / WDAC 策略文件，创建时间与可疑入侵时间吻合。该策略曾阻断 Defender 关键组件运行，隔离后 Defender 恢复正常。
+### Persistence
 
-### 持久化痕迹
+I found and removed several ways for suspicious components to start again.
 
-发现并清理了多处持久化项，包括：
+- Scheduled tasks used names resembling Edge updates, business applications or system components.
+- Entries under `HKLM Run` used names resembling security or health utilities from Tencent and Alibaba.
+- A service pointed to a suspicious file in Windows Temp with a misleading `.jpg` extension.
+- Suspicious files also appeared under ProgramData, Program Files and Public.
 
-- 计划任务：伪装成 Edge 更新任务或业务/系统名称的任务。
-- HKLM Run 启动项：伪装成 Tencent / Alibaba 安全健康类名称。
-- 异常服务：服务指向一个位于 Windows Temp 下、扩展名伪装为 `.jpg` 的可疑文件。
-- 可疑 ProgramData / Program Files / Public 目录落点。
+## Checks after two restarts
 
-## 当前状态
+The table records what I observed on the evening of 16 August 2026.
 
-截至 2026 年 8 月 16 日晚间复核：
+| Check | Observation |
+|---|---|
+| Known suspicious processes | 0 running |
+| Connections to previously observed command-and-control endpoints | 0 active |
+| Suspicious scheduled tasks and services | 0 found |
+| Known malicious directories | None had reappeared |
+| Microsoft Defender real-time protection | Enabled |
+| Defender exclusions | Empty |
+| Previously detected threats | All listed as inactive |
 
-- 可疑进程：0
-- 旧 C2 连接：0
-- 可疑任务/服务：0
-- 已知恶意目录：未复活
-- Defender 实时防护：已开启
-- Defender 排除项：为空
-- Defender 威胁目录：已检出项均为非活动状态
+The known persistence mechanisms appeared to have been removed. These checks could not rule out residual risks involving the kernel, credentials, browser synchronization or cloud accounts.
 
-这说明当前已知持久化链条被清掉了，但不能 100% 证明系统从内核、凭据、浏览器同步、云端账号等角度完全无残留风险。
+## Scope of this account
 
-## 文档
+This is my public record of a personal incident. It omits malicious samples, the full local evidence collection and account information. I make no attribution, and the account has no formal forensic status.
 
-- [Indicators](INDICATORS.md)
-- [Response Notes](RESPONSE.md)
-
-## 说明
-
-本文是个人电脑安全事件的公开复盘，不是司法鉴定报告，也不做攻击者归因。公开它的目的，是记录一次真实的处置过程，也提醒自己和其他人：当安全软件被关闭、排除项被大量添加、启动项和计划任务被伪装、鼠标出现非本人操作时，应立即按真实入侵处理。
+My main lesson was to treat unexplained remote input, disabled protection, extensive exclusions and disguised startup tasks as signs of a possible compromise that needs immediate attention.
