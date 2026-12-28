@@ -1,14 +1,14 @@
 # Indicators
 
-> 公开版指标记录。以下内容仅来自本次事件中的本机观测，不构成攻击者归因。
+These indicators come from observations on one computer during the [August 2026 incident](README.md). They do not identify an attacker.
 
 ## Network Indicators
 
 | Indicator | Context |
 | --- | --- |
-| `47.242.194.202:7092` | 可疑进程曾连接该地址。 |
-| `27.124.34.221:8160` | 可疑进程曾连接该地址。 |
-| `127.0.0.1:7897` | 可疑进程曾使用本机代理端口。 |
+| `47.242.194.202:7092` | A suspicious process connected to this address. |
+| `27.124.34.221:8160` | A suspicious process connected to this address. |
+| `127.0.0.1:7897` | A suspicious process used the local proxy port. |
 
 ## Defender Detection Names
 
@@ -20,14 +20,14 @@
 
 | File name | Observed location type | Notes |
 | --- | --- | --- |
-| `w75w7c.exe` | Program Files (x86) random directory | 曾出现外联行为，并被启动项引用。 |
-| `naMW8L.exe` | Program Files (x86) random directory | 被伪装启动项引用。 |
-| `skHixa.exe` | Public random directory | 被伪装启动项引用。 |
-| `Y7URjOUV.exe` | ProgramData random directory | 曾出现外联行为，并由可疑计划任务关联。 |
-| `u7ma1Emn.exe` | ProgramData random directory | 重启后曾短暂复现，随后清理并二次复核未再复活。 |
-| `Diagnostics.Client.3441537467.exe` | ProgramData WindowsInstaller-like directory | 可疑落地文件，已隔离。 |
-| `ranchserv.jpg` | Windows Temp | 扩展名伪装，曾被服务项引用。 |
-| `SiPolicy.p7b` | System32 CodeIntegrity | 异常策略文件，曾影响 Defender 运行。 |
+| `w75w7c.exe` | Program Files (x86) random directory | Made outbound connections. A startup entry referenced this file. |
+| `naMW8L.exe` | Program Files (x86) random directory | A disguised startup entry referenced this file. |
+| `skHixa.exe` | Public random directory | A disguised startup entry referenced this file. |
+| `Y7URjOUV.exe` | ProgramData random directory | Made outbound connections and was associated with a suspicious scheduled task. |
+| `u7ma1Emn.exe` | ProgramData random directory | Briefly reappeared after a restart. After further cleanup it was absent at the second check. |
+| `Diagnostics.Client.3441537467.exe` | ProgramData WindowsInstaller-like directory | I isolated this suspicious file. |
+| `ranchserv.jpg` | Windows Temp | A service referenced the file under a misleading extension. |
+| `SiPolicy.p7b` | System32 CodeIntegrity | An unexpected policy file interfered with Defender. |
 
 ## Persistence Summary
 
